@@ -1,0 +1,49 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_enrollment %}active{% endblock %}
+{% block content %} 
+    <div class="p-4 container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-dark m-0">Edit Student Enrollment</h3>
+                <small class="text-muted">Modify the class or batch assignment for this student</small>
+            </div>
+            <a href="{% url 'stu_enroll_list' %}" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-arrow-left me-2"></i>Back to Directory
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 bg-white" style="max-width: 600px; margin: 0 auto;">
+            <form action="" method="POST">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-secondary">Student Account</label>
+                        <select class="form-select" name="student_id" disabled>
+                            <option value="{{ enrollment.student.student_id }}" selected>
+                                {{ enrollment.student.name }} ({{ enrollment.student.student_id }})
+                            </option>
+                        </select>
+                        <div class="form-text small text-muted">Student identity cannot be changed during update.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-secondary">Assign New Class / Batch</label>
+                        <select class="form-select" name="course_id" required>
+                            <option value="" disabled>Choose a Class/Batch...</option>
+                            {% for course in courses %}
+                                <option value="{{ course.id }}" {% if course.id == enrollment.course.id %}selected{% endif %}>
+                                    {{ course.courses_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4 border-top pt-3">
+                    <a href="{% url 'stu_enroll_list' %}" class="btn btn-light px-4 me-2">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-bold shadow-sm"><i class="bi bi-check-circle-fill me-2"></i>Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

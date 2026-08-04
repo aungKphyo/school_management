@@ -1,0 +1,134 @@
+    {% extends 'admin/nav_side_bar.html' %} 
+    {% block active_exam_result %}active{% endblock %}
+    {% block content %} 
+        <div class="p-4 container-fluid">
+            
+            <!-- TOP SECTION: Title & Quick Statistics -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h3 class="fw-bold text-dark m-0"><i class="bi bi-card-checklist me-2 text-primary"></i>Exam Marks Directory</h3>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'exam_result_create' %}" class="btn btn-dark btn-sm"><i class="bi bi-download me-1"></i> Add New Mark</a>
+                </div>
+            </div>
+
+            <!-- SEARCH & FILTER UTILITY CARD -->
+            <div class="card border-0 shadow-sm p-3 mb-4">
+                <form method="GET" action="" class="row g-2">
+                    <div class="col-12 col-md-4">
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" name="search" class="form-control bg-light border-start-0" 
+                                placeholder="Search by student name or ID..." value="{{ request.GET.search|default:'' }}">
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <select name="course" class="form-select form-select-sm bg-light">
+                            <option value="">All Courses</option>
+                            {% for course in courses %}
+                                <option value="{{ course.id }}" {% if request.GET.course == course.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ course.courses_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <select name="subject" class="form-select form-select-sm bg-light">
+                            <option value="">All Subjects</option>
+                            {% for subj in subjects %}
+                                <option value="{{ subj.id }}" {% if request.GET.subject == subj.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ subj.subject_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <select name="exam" class="form-select form-select-sm bg-light">
+                            <option value="">All Exams</option>
+                            {% for ex in exams %}
+                                <option value="{{ ex.id }}" {% if request.GET.exam == ex.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ ex.exam_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6 col-sm-12 col-md-2">
+                        <button type="submit" class="btn btn-dark btn-sm w-100 fw-semibold">Apply Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- MASTER EXAM LIST TABLE CARD -->
+            <div class="card border-0 shadow-sm p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="min-width: 1000px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Student ID</th>
+                                <th scope="col">Student Name</th>
+                                <th scope="col">Courses</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col">Exam Type</th>
+                                <th scope="col" class="text-center">Marks(Obtain/Total)</th>
+                                <th scope="col" class="text-center">Grade</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in results %}
+                            <tr>
+                                <td class="font-monospace text-secondary fw-semibold">{{ r.student.student_id|default:"N/A" }}</td>
+                                <td><div class="fw-bold text-dark">{{ r.student.name }}</div></td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary px-2 py-1">{{ r.timetable_detail.exam_timetable.course.courses_name }}</span>
+                                </td>
+                                <td class="fw-semibold">{{ r.timetable_detail.subject.subject_name }}</td>
+                                <td >{{ r.timetable_detail.exam_timetable.exam.exam_name }}</td>
+                                <td class="text-center fw-bold">{{ r.obtain_mark }} / {{ r.timetable_detail.full_mark }}</td>
+                                <td class="text-center">
+                                    {% if r.get_grade == 'A' %}
+                                        <span class="badge bg-success-subtle text-success px-2.5 py-1.5 fw-bold">A</span>
+                                    {% elif r.get_grade == 'B' %}
+                                        <span class="badge bg-warning-subtle text-warning px-2.5 py-1.5 fw-bold">B</span>
+                                    {% elif r.get_grade == 'C' %}
+                                        <span class="badge bg-info-subtle text-info px-2.5 py-1.5 fw-bold">C</span>
+                                    {% elif r.get_grade == 'F' %}
+                                        <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 fw-bold">F</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 fw-bold">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-secondary me-1" href="{% url "edit_exam_result" r.id %}" title="Edit Mark"><i class="bi bi-pencil"></i></a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    <i class="bi bi-inbox me-1"></i> No exam marks found in records.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- TABLE PAGINATION FOOTER -->
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-4 pt-3 border-top gap-2">
+                    <small class="text-muted">Showing 1 to 4 of 450 entries</small>
+                    <nav aria-label="Page navigation example">
+                        <ul class="pagination pagination-sm m-0">
+                            <li class="page-item disabled"><a class="page-link" href="#">Previous</a></li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item"><a class="page-link" href="#">Next</a></li>
+                        </ul>
+                    </nav>
+                </div>
+
+            </div>
+        </div>
+        
+    {% endblock %}

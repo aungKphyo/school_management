@@ -1,0 +1,161 @@
+
+{% extends 'student/stu_side_bar.html' %} 
+{% block active_my_result %}active{% endblock %}
+{% block content %}
+{% load exam_tags %}
+
+    <div class="main-wrapper">
+        
+        <nav class="navbar navbar-expand-lg top-navbar px-4 py-2">
+            <div class="container-fluid p-0">
+                <button class="btn btn-outline-dark d-lg-none me-2" type="button" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                
+                <div class="d-flex align-items-center">
+                    <div>
+                        <h3 class="fw-bold text-dark m-0">My Exam Reports</h3>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center ms-auto">
+                    <div class="dropdown">
+                        <a class="d-flex align-items-center text-decoration-none text-dark dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; overflow: hidden; border: 1px solid #dee2e6;">
+                                <img src="{{ student.profile_pic.url }}" alt="{{ student.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                            <span class="fw-semibold d-none d-sm-inline">{{ student.name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li><a class="dropdown-item small" href="./student_dashboard.html"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item small text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="p-4 container-fluid">
+            
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="card result-card p-3 bg-white border-start border-primary border-4">
+                        <small class="text-muted text-uppercase fw-bold font-monospace" style="font-size: 0.65rem;">Current Batch</small>
+                        <h5 class="fw-bold text-dark mb-0 mt-1">{{ current_batch }}</h5>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card result-card p-3 bg-white border-start border-success border-4">
+                        <small class="text-muted text-uppercase fw-bold font-monospace" style="font-size: 0.65rem;">Overall Grade</small>
+                        <h5 class="fw-bold text-success mb-0 mt-1">{{ overall_grade }}</h5>
+                        {% comment %} <h5 class="fw-bold text-success mb-0 mt-1">B+ Average</h5> {% endcomment %}
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card result-card p-3 bg-white border-start border-info border-4">
+                        <small class="text-muted text-uppercase fw-bold font-monospace" style="font-size: 0.65rem;">Total Exams</small>
+                        <h5 class="fw-bold text-info mb-0 mt-1">{{ total_exams_str }}</h5>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card result-card p-3 bg-white border-start border-warning border-4">
+                        <small class="text-muted text-uppercase fw-bold font-monospace" style="font-size: 0.65rem;">Rank in Class</small>
+                        <h5 class="fw-bold text-warning mb-0 mt-1">{{ rank_in_class }}</h5>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    
+                    {% regroup results by timetable_detail.exam_timetable.exam.exam_name as exam_groups %}
+
+                    {% for group in exam_groups %}
+                        <div class="card border-0 shadow-sm p-4 mb-4 bg-white">
+                            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3 border-bottom pb-2">
+                                <div>
+                                    <h5 class="fw-bold text-dark m-0">
+                                        <i class="bi bi-bookmark-star-fill text-primary me-2"></i>
+                                        {{ forloop.counter }}. {{ group.grouper }}
+                                    </h5>
+                                </div>
+                                <div>
+                                    <span class="badge bg-success-subtle text-success px-3 py-2 rounded fw-semibold">Result Status: Released</span>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="table-light small">
+                                        <tr>
+                                            <th class="text-start">Subject Name</th>
+                                            <th>Full Marks</th>
+                                            <th>Passing Marks</th>
+                                            <th>Marks Obtained</th>
+                                            <th>Grade</th>
+                                            <th>Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        {% for result in group.list %} 
+                                        <tr>
+                                            <td class="fw-semibold text-start">{{ result.timetable_detail.subject.subject_name }}</td>
+                                            <td>{{ result.timetable_detail.full_mark }}</td>
+                                            <td>{{ result.timetable_detail.pass_mark }}</td>
+                                            <td class="fw-bold text-dark">{{ result.obtain_mark }}</td>
+                                            <td>
+                                                {% if result.get_grade == 'A' %}
+                                                    <span class="badge bg-success-subtle text-success px-2.5 py-1.5 fw-bold">A</span>
+                                                {% elif result.get_grade == 'B' %}
+                                                    <span class="badge bg-warning-subtle text-warning px-2.5 py-1.5 fw-bold">B</span>
+                                                {% elif result.get_grade == 'C' %}
+                                                    <span class="badge bg-info-subtle text-info px-2.5 py-1.5 fw-bold">C</span>
+                                                {% elif result.get_grade == 'F' %}
+                                                    <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 fw-bold">F</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 fw-bold">-</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-muted">
+                                                {% if result.get_grade == 'A' %}
+                                                    <span class="badge bg-success-subtle text-success px-2.5 py-1.5 fw-bold">Outstanding Performance</span>
+                                                {% elif result.get_grade == 'B' %}
+                                                    <span class="badge bg-warning-subtle text-warning px-2.5 py-1.5 fw-bold">Good effort</span>
+                                                {% elif result.get_grade == 'C' %}
+                                                    <span class="badge bg-info-subtle text-info px-2.5 py-1.5 fw-bold">Excellent work</span>
+                                                {% elif result.get_grade == 'F' %}
+                                                    <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 fw-bold">Need improvement</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 fw-bold">-</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                        
+                                        {# ၂။ အခုလိုမျိုး group.list ကို filter ထဲ ထည့်ပြီး သက်ဆိုင်ရာ Exam အလိုက် Summary တွက်ထုတ်ပါမယ် #}
+                                        <tr class="table-light fw-bold">
+                                            <td class="text-start">Total Summary</td>
+                                            <td>{{ group.list|sum_full_marks }}</td>
+                                            <td>{{ group.list|sum_pass_marks }}</td>
+                                            <td class="text-primary">{{ group.list|sum_obtain_marks }} / {{ group.list|sum_full_marks }}</td>
+                                            <td colspan="2">Percentage: <span class="text-primary">{{ group.list|calc_percentage }}%</span></td>
+                                        </tr>
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="card border-0 shadow-sm p-4 mb-4 bg-white text-center text-muted">
+                            <i class="bi bi-exclamation-circle fs-3 mb-2"></i>
+                            <p class="m-0">No exam results found yet.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_accounts %}active{% endblock %}
+{% block content %}
+<div class="p-4 container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark m-0">Create User Account</h3>
+            <small class="text-muted">Generate login access for users who do not have an account yet</small>
+        </div>
+        <a href="{% url 'account_list' %}" class="btn btn-outline-dark btn-sm"><i class="bi bi-arrow-left me-2"></i>Back to Directory</a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card border-0 shadow-sm p-4 bg-white" style="max-width: 600px; margin: 0 auto;">
+        <form action="" method="POST">
+            {% csrf_token %}
+            <div class="row g-3">
+                
+                <!-- ၁။ User Type ရွေးချယ်ရန် -->
+                <div class="col-12">
+                    <label class="form-label small fw-bold text-secondary">Account Role / Type</label>
+                    <select class="form-select" name="user_type" id="userTypeSelect" required>
+                        <option value="" selected disabled>-- Select User Type --</option>
+                        <option value="admin">Admin</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+
+                <!-- ၂။ သက်ဆိုင်ရာ အကောင့်မရှိသေးသော ID များကိုပြသမည့် Dynamic Dropdown -->
+                <div class="col-12">
+                    <label class="form-label small fw-bold text-secondary">Select User (ID - Name)</label>
+                    <select class="form-select" name="user_id" id="userIdSelect" required disabled>
+                        <option value="" selected disabled>-- Please select account type first --</option>
+                    </select>
+                </div>
+                <!-- Password Input -->
+                <div class="col-12">
+                    <label class="form-label small fw-bold text-secondary">Login Password</label>
+                    <input type="password" class="form-control" name="password" placeholder="Enter secure password" required minlength="6">
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="text-end mt-4 border-top pt-3">
+                <a href="{% url 'account_list' %}" class="btn btn-light px-4 me-2">Cancel</a>
+                <button type="submit" class="btn btn-dark px-4 fw-bold shadow-sm">
+                    <i class="bi bi-shield-check me-2"></i>Create Account
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('userTypeSelect').addEventListener('change', function() {
+    const userType = this.value;
+    const idSelect = document.getElementById('userIdSelect');
+    
+    // Dropdown ကို ရှင်းထုတ်ခြင်း
+    idSelect.innerHTML = '<option value="" selected disabled>-- Select User ID --</option>';
+    idSelect.disabled = false;
+
+    if (userType === 'admin') {
+        {% for admin in available_admins %}
+            idSelect.innerHTML += `<option value="{{ admin.admin_id }}">{{ admin.admin_id }} - {{ admin.name }}</option>`;
+        {% empty %}
+            idSelect.innerHTML = '<option value="" disabled>No available Admins without accounts</option>';
+        {% endfor %}
+    } else if (userType === 'teacher') {
+        {% for teacher in available_teachers %}
+            idSelect.innerHTML += `<option value="{{ teacher.teacher_id }}">{{ teacher.teacher_id }} - {{ teacher.name }}</option>`;
+        {% empty %}
+            idSelect.innerHTML = '<option value="" disabled>No available Teachers without accounts</option>';
+        {% endfor %}
+    } else if (userType === 'student') {
+        {% for student in available_students %}
+            idSelect.innerHTML += `<option value="{{ student.student_id }}">{{ student.student_id }} - {{ student.name }}</option>`;
+        {% empty %}
+            idSelect.innerHTML = '<option value="" disabled>No available Students without accounts</option>';
+        {% endfor %}
+    }
+});
+</script>
+{% endblock %}

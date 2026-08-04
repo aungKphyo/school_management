@@ -1,0 +1,135 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_attendance %}active{% endblock %}
+{% block content %} 
+
+    <!-- Main Content Area -->
+    <div class="container-fluid p-4">
+        <div class="d-flex align-items-center mb-4">
+            <a href="{% url "attendance_list" %}" class="btn btn-outline-secondary btn-sm me-3" title="Back to History List">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h3 class="fw-bold text-dark m-0">Attendance Log Details</h3>
+                <small class="text-muted">
+                    Class: <span class="fw-bold text-primary">{{ attendance.course.courses_name }}</span> | 
+                    Date: <span class="fw-bold text-dark">{{ attendance.date|date:"F d, Y" }}</span>
+                </small>
+            </div>
+        </div>
+
+        <!-- Present/Absent Counters Card Box -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm p-3 text-center bg-success-subtle text-success">
+                    <small class="text-uppercase font-monospace block mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">Present</small>
+                    <h4 class="fw-bold mb-0">
+                        {{ present_count }}
+                    </h4>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="card border-0 shadow-sm p-3 text-center bg-danger-subtle text-danger">
+                    <small class="text-uppercase font-monospace block mb-1" style="font-size: 0.7rem; letter-spacing: 1px;">Absent</small>
+                    <h4 class="fw-bold mb-0">{{ absent_count }}</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Attendance Table Form -->
+        <div class="card border-0 shadow-sm p-4 bg-white">
+            <form method="POST" action="">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                    <h5 class="fw-bold text-dark m-0">Student Attendance List</h5>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="button" id="editLogBtn" class="btn btn-sm btn-outline-dark fw-semibold" onclick="toggleEditMode()">
+                            <i class="bi bi-pencil-square me-1"></i> Edit Log
+                        </button>
+                        <button type="submit" id="saveLogBtn" class="btn btn-sm btn-success fw-bold d-none">
+                            <i class="bi bi-cloud-arrow-up me-1"></i> Save Changes
+                        </button>
+                        <button type="button" id="cancelLogBtn" class="btn btn-sm btn-light border d-none" onclick="toggleEditMode()">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" style="width: 20%;">Student ID</th>
+                                <th scope="col" style="width: 45%;">Student Name</th>
+                                <th scope="col" class="text-center" style="width: 35%;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td class="font-monospace text-secondary fw-semibold">
+                                    {{ log.student.student_id }} 
+                                </td>
+                                <td class="fw-bold text-dark">
+                                    {{ log.student.name }} 
+                                </td>
+                                <td>
+                                    <!--  View Mode for attendance -->
+                                    <div class="view-status-container text-center">
+                                        {% if log.status == 'Present' %}
+                                            <span class="badge bg-success-subtle text-success px-3 py-1.5 rounded-pill fw-bold">Present</span>
+                                        {% else %}
+                                            <span class="badge bg-danger-subtle text-danger px-3 py-1.5 rounded-pill fw-bold">Absent</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="edit-status-container d-none justify-content-center gap-2">
+                                        <!-- Present Radio Button -->
+                                        <input type="radio" class="btn-check" name="status_{{ log.id }}" id="p_{{ log.id }}" value="Present" {% if log.status == 'Present' %}checked{% endif %}>
+                                        <label class="btn btn-outline-success btn-sm px-3" for="p_{{ log.id }}">Present</label>
+
+                                        <!-- Absent Radio Button -->
+                                        <input type="radio" class="btn-check" name="status_{{ log.id }}" id="a_{{ log.id }}" value="Absent" {% if log.status == 'Absent' %}checked{% endif %}>
+                                        <label class="btn btn-outline-danger btn-sm px-3" for="a_{{ log.id }}">Absent</label>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-3">not found students</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+
+    </div>
+    <!-- Main Content Area -->
+
+    {% comment %} <script>
+    function toggleEditMode() {
+            // 1. Get Buttons
+            const editBtn = document.getElementById('editLogBtn');
+            const saveBtn = document.getElementById('saveLogBtn');
+            const cancelBtn = document.getElementById('cancelLogBtn');
+            
+            // 2. Get Containers
+            const viewContainers = document.querySelectorAll('.view-status-container');
+            const editContainers = document.querySelectorAll('.edit-status-container');
+            
+            // 3. Toggle Top Buttons
+            editBtn.classList.toggle('d-none');
+            saveBtn.classList.toggle('d-none');
+            cancelBtn.classList.toggle('d-none');
+            
+            // 4. Toggle Status Inputs inside Table
+            viewContainers.forEach(el => el.classList.toggle('d-none'));
+            editContainers.forEach(el => {
+                el.classList.toggle('d-none');
+                el.classList.toggle('d-flex'); 
+            });
+        } 
+    </script>  {% endcomment %}
+{% endblock %}

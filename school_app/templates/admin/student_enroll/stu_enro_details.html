@@ -1,0 +1,210 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_enrollment %}active{% endblock %}
+{% block content %} 
+    <!-- Main Content Area -->
+    <div class="p-4 container-fluid">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            <div class="d-flex align-items-center">
+                <a href="{% url "stu_enroll_list" %}" class="btn btn-outline-secondary btn-sm me-3" title="Back to Students List">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <h3 class="fw-bold text-dark m-0">Student Informations</h3>
+                    <small class="text-muted">Admin Portal &gt; Student Directory &gt; Profile</small>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <a href="{% url 'edit_stu_enro' enrollment.id %}" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-pencil me-1"></i> Edit Enrollment
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            
+            <!-- ---------------- Left Column: Profile Card & Contacts ---------------- -->
+            <div class="col-12 col-lg-4">
+                <div class="card border-0 shadow-sm text-center p-4 mb-4 bg-white rounded-3">
+                    <div class="position-relative d-inline-block mx-auto mb-3">
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border border-2 overflow-hidden" style="width: 130px; height: 130px;">
+                            {% if enrollment.student.profile_pic %}
+                                <img src="{{ enrollment.student.profile_pic.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            {% else %}
+                                <i class="bi bi-person-fill text-secondary" style="font-size: 4.5rem;"></i>
+                            {% endif %}
+                        </div>
+                        <span class="position-absolute bottom-0 end-0 bg-success border border-white rounded-circle p-2" title="Active Student">
+                            <span class="visually-hidden">Active</span>
+                        </span>
+                    </div>
+                    <!-- 🏷️ Dynamic Name & ID -->
+                    <h4 class="fw-bold text-dark mb-1">{{ enrollment.student.name }}</h4>
+                    <p class="text-muted small mb-3">Roll No: #{{ enrollment.student.student_id }}</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <!-- 📚 Dynamic Course Name -->
+                        <span class="badge bg-info-subtle text-info px-3 py-2 rounded fw-semibold text-uppercase">
+                            {{ enrollment.course.courses_name }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Contact & Info Section (Dynamic) -->
+                <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                    <h6 class="fw-bold text-dark mb-3 text-uppercase small tracking-wider text-secondary">Contact & Info</h6>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Parent/Guardian</small>
+                        <span class="fw-semibold text-dark">{{ enrollment.student.parent_name }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Phone Number</small>
+                        <span class="fw-semibold text-dark">{{ enrollment.student.phone }}</span>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block">Email Address</small>
+                        <span class="fw-semibold text-dark text-break">{{ enrollment.student.email }}</span>
+                    </div>
+                    <div class="mb-0">
+                        <small class="text-muted d-block">Residential Address</small>
+                        <span class="fw-semibold text-dark small">{{ enrollment.student.address }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ---------------- Right Column: Tables Area ---------------- -->
+            <div class="col-12 col-lg-8">
+                
+                <!-- Exam Results (Static layout kept, ready for loop) -->
+                <div class="card border-0 shadow-sm p-4 mb-4 bg-white rounded-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h5 class="fw-bold text-dark m-0">
+                            <i class="bi bi-journal-text me-2 text-primary"></i>Exam Results
+                        </h5>
+                        <small class="text-muted fw-semibold">All Semesters</small>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small">
+                                <tr>
+                                    <th>Exam Type</th>
+                                    <th>Subject</th>
+                                    <th>Marks</th>
+                                    <th class="text-center">Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody class="small">
+                                {% for r in exam_results %}
+                                    <tr>
+                                        <td class="text-secondary font-monospace fw-semibold">
+                                            {{ r.timetable_detail.exam_timetable.exam.exam_name }}
+                                        </td>
+                                        
+                                        <td class="fw-semibold text-dark">
+                                            {{ r.timetable_detail.subject.subject_name }}
+                                        </td>
+                                        
+                                        <td class="fw-bold">
+                                            {{ r.obtain_mark }} <span class="text-muted fw-normal">/ {{ r.timetable_detail.full_mark }}</span>
+                                        </td>
+                                        
+                                        <td class="text-center">
+                                            {% if r.get_grade == 'A' %}
+                                                <span class="badge bg-success-subtle text-success px-2.5 py-1.5 fw-bold">A</span>
+                                            {% elif r.get_grade == 'B' %}
+                                                <span class="badge bg-warning-subtle text-warning px-2.5 py-1.5 fw-bold">B</span>
+                                            {% elif r.get_grade == 'C' %}
+                                                <span class="badge bg-info-subtle text-info px-2.5 py-1.5 fw-bold">C</span>
+                                            {% elif r.get_grade == 'F' %}
+                                                <span class="badge bg-danger-subtle text-danger px-2.5 py-1.5 fw-bold">F</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary-subtle text-secondary px-2.5 py-1.5 fw-bold">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            <i class="bi bi-exclamation-circle me-1"></i> No exam records found for this student.
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Fee Payments (Static layout kept) -->
+                <div class="card border-0 shadow-sm p-4 mb-4 bg-white rounded-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <h5 class="fw-bold text-dark m-0"><i class="bi bi-cash-coin me-2 text-success"></i>Fee Payments</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small">
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="small">
+                                {% for payment in fee_payments %}
+                                    <tr>
+                                        <td class="fw-semibold">{{ payment.fee_description }}</td>
+                                        <td>${{ payment.amount }}</td>
+                                        <td>{{ payment.due_date|date:"d F Y" }}</td>
+                                        <td>
+                                            {% if payment.status == 'Paid' %}
+                                                <span class="badge bg-success rounded-pill px-2.5">Paid</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark rounded-pill px-2.5">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-3">No fee records found.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Attendance Summary (Static layout kept) -->
+                <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2"><i class="bi bi-calendar-check me-2 text-warning"></i>Attendance Summary</h5>
+                    <div class="row g-3 text-center">
+                        <!-- Attendance Percentage -->
+                        <div class="col-4">
+                            <div class="bg-light p-3 rounded">
+                                <h4 class="fw-bold {% if attendance_percentage >= 75 %}text-success{% else %}text-danger{% endif %} mb-1">
+                                    {{ attendance_percentage }}%
+                                </h4>
+                                <small class="text-muted text-uppercase font-monospace" style="font-size: 0.7rem;">Attendance</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Days Present -->
+                        <div class="col-4">
+                            <div class="bg-light p-3 rounded">
+                                <h4 class="fw-bold text-dark mb-1">{{ present_days }}</h4>
+                                <small class="text-muted text-uppercase font-monospace" style="font-size: 0.7rem;">Days Present</small>
+                            </div>
+                        </div>
+                        
+                        <!-- Days Absent -->
+                        <div class="col-4">
+                            <div class="bg-light p-3 rounded">
+                                <h4 class="fw-bold text-danger mb-1">{{ absent_days }}</h4>
+                                <small class="text-muted text-uppercase font-monospace" style="font-size: 0.7rem;">Days Absent</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_fees %}active{% endblock %}
+{% block content %}
+
+    <div class="p-4 container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-dark m-0">Edit Invoice</h3>
+                <small class="text-muted">Modify invoice details for <span class="text-primary fw-bold">{{ invoice.invoice_no }}</span></small>
+            </div>
+            <a href="{% url 'fees_list' %}" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-arrow-left me-2"></i>Back to Directory
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 bg-white" style="max-width: 650px; margin: 0 auto;">
+            <form action="" method="POST">
+                {% csrf_token %}
+                <div class="row g-4">
+                    
+                    <!-- ၁။ ကျောင်းသားရွေးရန် -->
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-secondary">Student</label>
+                        <select class="form-select" name="student_id" required>
+                            {% for student in students %}
+                                <option value="{{ student.student_id }}" {% if invoice.student.id == student.id %}selected{% endif %}>
+                                    {{ student.student_id }} — {{ student.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- ၂။ Fee Description -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Fee Description</label>
+                        <input type="text" class="form-control" name="fee_description" value="{{ invoice.fee_description }}" required>
+                    </div>
+
+                    <!-- ၃။ Amount -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Amount ($ USD)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-secondary">$</span>
+                            <input type="number" step="0.01" class="form-control" name="amount" value="{{ invoice.amount }}" required>
+                        </div>
+                    </div>
+
+                    <!-- ၄။ Due Date -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Due Date</label>
+                        <input type="date" class="form-control" name="due_date" value="{{ invoice.due_date|date:'Y-m-d' }}" required>
+                    </div>
+
+                    <!-- ၅။ Payment Status -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Payment Status</label>
+                        <select class="form-select" name="status" required>
+                            <option value="Pending" {% if invoice.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Paid" {% if invoice.status == 'Paid' %}selected{% endif %}>Paid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4 border-top pt-3">
+                    <a href="{% url 'fees_list' %}" class="btn btn-light px-4 me-2">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-bold shadow-sm text-white">
+                        <i class="bi bi-save me-2"></i>Update Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

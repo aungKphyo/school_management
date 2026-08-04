@@ -1,0 +1,48 @@
+    {% extends 'admin/nav_side_bar.html' %} 
+    {% block active_teacher_assi %}active{% endblock %}
+    {% block content %}
+        <div class="p-4 container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold text-dark m-0">Assign Teacher to Subject</h3>
+                    <small class="text-muted">Link a registered teacher user account with their designated subject</small>
+                </div>
+                <a href="{% url "teacher_assi_list" %}" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Directory
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4 bg-white" style="max-width: 600px; margin: 0 auto;">
+                <form action="#" method="POST">
+                    {% csrf_token %}
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-secondary">Select Teacher User Account</label>
+                            <select class="form-select" name="teacher_id" required>
+                                <option value="" selected disabled>Choose a teacher account...</option>
+                                {% for teacher in teachers %}
+                                    <option value="{{ teacher.teacher_id }}">{{ teacher.name }} ({{ teacher.teacher_id }})</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text small text-muted">Only registered teacher users will appear here.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-bold text-secondary">Assign Subject</label>
+                            <select class="form-select" name="subject_id" required>
+                                <option value="" selected disabled>Choose a Subject...</option>
+                                {% for subject in subjects %}
+                                    <option value="{{ subject.id }}">{{ subject.subject_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-4 border-top pt-3">
+                        <a href="{% url "teacher_assi_list" %}" class="btn btn-light px-4 me-2">Cancel</a>
+                        <button type="submit" class="btn btn-dark px-4 fw-bold shadow-sm"><i class="bi bi-link-45deg me-2"></i>Assign Teacher</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endblock %}

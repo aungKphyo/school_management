@@ -1,0 +1,93 @@
+body {
+            background-color: #f8f9fa;
+            overflow-x: hidden;
+        }
+        /* Sidebar Styling */
+        .sidebar {
+            height: 100vh;
+            background-color: #212529;
+            color: #fff;
+            width: 250px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+
+            overflow-y: auto; 
+            overflow-x: hidden;
+
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .sidebar::-webkit-scrollbar {
+            display: none;
+        }
+        .sidebar .nav-link {
+            color: #adb5bd;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            border-radius: 0.25rem;
+            margin: 4px 10px;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: #fff;
+            background-color: #343a40;
+        }
+        /* Main Content Wrapper */
+        .main-wrapper {
+            margin-left: 250px; /* Sidebar Width အတိုင်း ဖယ်ပေးထားခြင်း */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Top Navbar Custom Styles */
+        .top-navbar {
+            background-color: #ffffff;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .stat-card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .grade-badge { font-weight: bold; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; }
+
+        /* student my results page */
+        .result-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        /* student my attendance page */
+        .att-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+        
+        /* student fees page */
+        .fee-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+        }
+
+        /* Responsive Viewport Mobile Fixes */
+        @media (max-width: 991.98px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-wrapper {
+                margin-left: 0;
+            }
+            .sidebar.show {
+                margin-left: 0;
+            }
+        }

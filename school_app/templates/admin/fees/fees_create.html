@@ -1,0 +1,74 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_fees %}active{% endblock %}
+{% block content %}
+
+    <div class="p-4 container-fluid">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-dark m-0">Collect New Fee</h3>
+                <small class="text-muted">Record a student tuition payment or other school-related fees</small>
+            </div>
+            <a href="{% url "fees_list" %}" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-arrow-left me-2"></i>Back to Fees Directory
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm p-4 bg-white" style="max-width: 650px; margin: 0 auto;">
+            <form action="" method="POST">
+                {% csrf_token %}
+                <div class="row g-4">
+                    
+                    <!-- ၁။ ကျောင်းသားရွေးရန် (Dynamic Loop) -->
+                    <div class="col-12">
+                        <label class="form-label small fw-bold text-secondary">Select Student</label>
+                        <select class="form-select" name="student_id" required>
+                            <option value="" selected disabled>Choose a student to collect fee...</option>
+                            {% for student in students %}
+                                <option value="{{ student.student_id }}">
+                                    {{ student.student_id }} — {{ student.name }} {% if student.course %}({{ student.course.courses_name }}){% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- ၂။ Fee Description (စာသားရိုက်ရန်) -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Fee Description</label>
+                        <input type="text" class="form-control" name="fee_description" placeholder="eg : June 2026 Tuition Fee" required>
+                    </div>
+
+                    <!-- ၃။ Amount ($ USD) -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Amount ($ USD)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-secondary">$</span>
+                            <input type="number" step="0.01" class="form-control" name="amount" placeholder="150.00" min="0" required>
+                        </div>
+                    </div>
+
+                    <!-- ၄။ Due Date -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Due Date</label>
+                        <input type="date" class="form-control" name="due_date" required>
+                    </div>
+
+                    <!-- ၅။ Payment Status -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold text-secondary">Payment Status</label>
+                        <select class="form-select" name="status" required>
+                            <option value="Pending" selected>Pending</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4 border-top pt-3">
+                    <a href="{% url "fees_list" %}" class="btn btn-light px-4 me-2">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-bold shadow-sm text-white">
+                        <i class="bi bi-cash-coin me-2"></i>Generate Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

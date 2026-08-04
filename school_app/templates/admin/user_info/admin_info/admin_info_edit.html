@@ -1,0 +1,59 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_admin_info %}active{% endblock %}
+{% block content %} 
+<div class="container p-4" style="max-width: 600px;">
+    <div class="card border-0 shadow-sm p-4 bg-white">
+        <h4 class="fw-bold text-dark mb-4"><i class="bi bi-person-gear me-2 text-primary"></i>Edit Admin Information</h4>
+        
+        <!-- enctype ပါဝင်မှသာ ပုံတင်၍ ရမည်ဖြစ်သည် -->
+        <form method="POST" action="" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Read-only Admin User ID -->
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-muted">Admin User ID (Read-only)</label>
+                <input type="text" class="form-control bg-light fw-semibold text-secondary" value="{{ admin_member.admin_id }}" readonly>
+            </div>
+
+            <!-- Profile Picture Upload & Preview -->
+            <div class="mb-4 d-flex align-items-center gap-3">
+                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border" style="width: 70px; height: 70px; overflow: hidden;">
+                    {% if admin_member.profile_pic %}
+                        <img src="{{ admin_member.profile_pic.url }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <i class="bi bi-person-fill text-muted fs-2"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="form-label small fw-bold">Update Profile Picture</label>
+                    <input type="file" class="form-control form-control-sm" name="profile_pic" accept="image/*">
+                </div>
+            </div>
+
+            <!-- Name -->
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Full Name</label>
+                <input type="text" class="form-control" name="name" value="{{ admin_member.name }}" required>
+            </div>
+
+            <!-- Phone -->
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Phone Number</label>
+                <input type="text" class="form-control" name="phone" value="{{ admin_member.phone }}" required>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-4">
+                <label class="form-label small fw-bold">Email Address</label>
+                <input type="email" class="form-control" name="email" value="{{ admin_member.email }}" required>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark w-100 fw-semibold">Save Changes</button>
+                <a href="{% url 'admin_info_list' %}" class="btn btn-outline-secondary w-100 fw-semibold">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

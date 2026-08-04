@@ -1,0 +1,62 @@
+    {% extends 'admin/nav_side_bar.html' %} 
+    {% block active_exam_result %}active{% endblock %}
+    {% block content %} 
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold m-0 text-dark">
+                        <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Exam Mark
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3 bg-light p-3 rounded-3 border">
+                        <div class="row small mb-2">
+                            <div class="col-5 text-muted">Student Name:</div>
+                            <div class="col-7 fw-bold text-dark">{{ result.student.name }}</div>
+                        </div>
+                        <div class="row small mb-2">
+                            <div class="col-5 text-muted">Course:</div>
+                            <div class="col-7"><span class="badge bg-primary-subtle text-primary">{{ result.timetable_detail.exam_timetable.course.courses_name }}</span></div>
+                        </div>
+                        <div class="row small mb-2">
+                            <div class="col-5 text-muted">Subject:</div>
+                            <div class="col-7 fw-bold">{{ result.timetable_detail.subject.subject_name }}</div>
+                        </div>
+                        <div class="row small">
+                            <div class="col-5 text-muted">Exam Type & Full Mark:</div>
+                            <div class="col-7 fw-bold text-secondary">
+                                {{ result.timetable_detail.exam_timetable.exam.exam_name }} 
+                                <span class="text-danger">({{ result.timetable_detail.full_mark }} Marks Max)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- အမှတ်ပြင်ဆင်ရန် Form -->
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-4 text-center">
+                            <label class="form-label fw-bold text-muted small mb-2">OBTAINED MARK</label>
+                            {{ form.obtain_mark }}
+                            <input type="number" name="obtain_mark" value="{{ result.obtain_mark }}" class="form-control form-control-lg fw-bold text-center" min="0" required>
+                            <!-- Validation Error တက်လာခဲ့ရင် ပြသရန် -->
+                            {% if form.obtain_mark.errors %}
+                                <div class="text-danger small mt-2">
+                                    {{ form.obtain_mark.errors|striptags }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'exam_result_list' %}" class="btn btn-light w-50 border fw-semibold">Cancel</a>
+                            <button type="submit" class="btn btn-dark w-50 fw-semibold">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

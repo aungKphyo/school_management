@@ -1,0 +1,77 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_student_info %}active{% endblock %}
+{% block content %} 
+<div class="container p-4" style="max-width: 650px;">
+    <div class="card border-0 shadow-sm p-4 bg-white">
+        <h4 class="fw-bold text-dark mb-4">
+            <i class="bi bi-person-gear me-2 text-primary"></i>Edit Student Information
+        </h4>
+        
+        <form method="POST" action="" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Read-only Student ID -->
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-muted">Student ID (Read-only)</label>
+                <input type="text" class="form-control bg-light fw-semibold text-secondary" value="{{ student.student_id }}" readonly>
+            </div>
+            <div class="mb-4 d-flex align-items-center gap-3">
+                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border" style="width: 70px; height: 70px; overflow: hidden;">
+                    {% if student.profile_pic %}
+                        <img src="{{ student.profile_pic.url }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <i class="bi bi-person-fill text-muted fs-2"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="form-label small fw-bold">Update Profile Picture</label>
+                    <input type="file" class="form-control form-control-sm" name="profile_pic" accept="image/*">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold">Full Name</label>
+                    <input type="text" class="form-control" name="name" value="{{ student.name }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold">Birth Date</label>
+                    <input type="date" class="form-control" name="birth_date" value="{{ student.birth_date|date:'Y-m-d' }}" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold">Gender</label>
+                    <select name="gender" class="form-select" required>
+                        <option value="male" {% if student.gender|lower == 'male' %}selected{% endif %}>Male</option>
+                        <option value="female" {% if student.gender|lower == 'female' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold">Parent Name</label>
+                    <input type="text" class="form-control" name="parent_name" value="{{ student.parent_name }}" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold">Phone Number</label>
+                    <input type="text" class="form-control" name="phone" value="{{ student.phone }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold">Email Address</label>
+                    <input type="email" class="form-control" name="email" value="{{ student.email }}" required>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-bold">Address</label>
+                <input type="text" class="form-control" name="address" value="{{ student.address }}" required>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark w-100 fw-semibold">Save Changes</button>
+                <a href="{% url 'student_info_list' %}" class="btn btn-outline-secondary w-100 fw-semibold">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

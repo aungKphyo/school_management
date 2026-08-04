@@ -1,0 +1,61 @@
+    {% extends 'admin/nav_side_bar.html' %} 
+    {% block active_admin_info %}active{% endblock %}
+    {% block content %} 
+
+        <!-- Main Content Area -->
+        <div class="p-4 container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold text-dark m-0">Admin Information</h3>
+                <a href="{% url 'create_admin_info' %}" class="btn btn-dark btn-sm"><i class="bi bi-plus-lg me-2"></i>Add New Admin</a>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Admin User ID</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Phone</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Create Date</th>
+                                <th scope="col" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for admin in admins %}
+                            <tr>
+                                <td class="fw-semibold text-secondary">{{ admin.admin_id }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border me-2" style="width: 35px; height: 35px; overflow: hidden;">
+                                            {% if admin.profile_pic %}
+                                                <img src="{{ admin.profile_pic.url }}" alt="{{ admin.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                            {% else %}
+                                                <i class="bi bi-person-fill text-muted"></i>
+                                            {% endif %}
+                                        </div>
+                                            
+                                        <span class="fw-semibold">{{ admin.name }}</span>
+                                    </div>
+                                </td>
+                                <td>{{ admin.phone }}</td>
+                                <td>{{ admin.email }}</td>
+                                <td>{{ admin.created_date|date:"d-m-Y" }}</td>
+                                <td class="text-end">
+                                    <a href="{% url 'admin_info_edit' admin.id %}" class="btn btn-sm btn-outline-secondary me-1" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    <a href="{% url "admin_info_delete" admin.admin_id %} " onclick="return confirm('Are you sure you wanna delete {{ admin.admin_id }} , ( {{ admin.name }} )?')" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No teacher records found.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- Main Content Area -->
+    {% endblock %}

@@ -1,0 +1,189 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_exam_result %}active{% endblock %}
+{% block content %} 
+
+    <div class="container-fluid px-4 py-4">
+        
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-dark mb-1">Bulk Exam Mark Entry</h3>
+                <p class="text-muted small mb-0">Select exam details to load the student directory for mass grading.</p>
+            </div>
+            <a href="{% url 'exam_result_list' %}" class="btn btn-outline-secondary btn-sm rounded-3">
+                <i class="bi bi-arrow-left"></i> Back to Directory
+            </a>
+        </div>
+
+        <!-- Step 1: Selection Filters -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3 small text-uppercase tracking-wider">Step 1: Select Exam Context</h5>
+                <form method="GET" action=""> <!-- Filter ဖမ်းရန် GET သုံးထားပါတယ် -->
+                    <div class="row g-3 align-items-end">
+                        <!-- Exam Type -->
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold text-secondary small text-uppercase">Exam Type</label>
+                            <select class="form-select border-light-subtle bg-light-subtle" name="exam_type" required>
+                                <option value="" selected disabled>Choose Exam...</option>
+                                {% for exam in exams %}
+                                    <option value="{{ exam.id }}" {% if request.GET.exam_type == exam.id|slugify %}selected{% endif %}>{{ exam.exam_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Course -->
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold text-secondary small text-uppercase">Course (Batch)</label>
+                            <select class="form-select border-light-subtle bg-light-subtle" name="course" required>
+                                <option value="" selected disabled>Choose Course...</option>
+                                {% for course in courses %}
+                                    <option value="{{ course.id }}" {% if request.GET.course == course.id|slugify %}selected{% endif %}>{{ course.courses_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold text-secondary small text-uppercase">Subject</label>
+                            <select class="form-select border-light-subtle bg-light-subtle" name="subject" required>
+                                <option value="" selected disabled>Choose Subject...</option>
+                                {% for subject in subjects %}
+                                    <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|slugify %}selected{% endif %}>{{ subject.subject_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Load Button -->
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-dark w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="height: 38px;">
+                                <i class="bi bi-arrow-repeat"></i> Load Students
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Step 2: Student Marks Table -->
+        {% if students %}
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-header bg-dark py-3 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="card-title text-white mb-0 fw-semibold small text-uppercase">
+                    <i class="bi bi-people-fill me-2"></i> Student Mark Sheets
+                </h5>
+                <span class="badge bg-light text-dark fw-bold">Max Marks: 200 | Pass: 145</span>
+            </div>
+            
+            <div class="card-body p-0 bg-white">
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    
+                    <!-- Hidden fields to pass exam meta context -->
+                    <input type="hidden" name="selected_exam" value="{{ request.GET.exam_type }}">
+                    <input type="hidden" name="selected_course" value="{{ request.GET.course }}">
+                    <input type="hidden" name="selected_subject" value="{{ request.GET.subject }}">
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-secondary small text-uppercase">
+                                <tr>
+                                    <th class="ps-4" style="width: 20%;">Student ID</th>
+                                    <th style="width: 45%;">Student Name</th>
+                                    <th class="text-center pe-4" style="width: 35%;">Obtain Mark (ရမှတ်)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for enrollment in students %}
+                                <tr>
+                                    <td class="ps-4 font-monospace fw-bold text-secondary">{{ enrollment.student.student_id }}</td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ enrollment.student.name }}</div>
+                                    </td>
+                                    <td class="pe-4">
+                                        <div class="input-group input-group-sm mx-auto" style="max-width: 180px;">
+                                            <input type="number" class="form-control text-center fw-bold border-light-subtle bg-light-subtle" 
+                                                name="marks_{{ enrollment.student.id }}" min="0" max="200" placeholder="0" required>
+                                            <span class="input-group-text bg-light border-light-subtle text-muted small font-monospace">/ 200</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Form Action Footer -->
+                    <div class="d-flex justify-content-end gap-2 p-4 bg-light border-top border-light-subtle">
+                        <button type="reset" class="btn btn-light rounded-3 px-4 fw-semibold text-secondary">Clear Fields</button>
+                        <button type="submit" class="btn btn-dark rounded-3 px-5 fw-semibold d-flex align-items-center gap-2">
+                            <i class="bi bi-cloud-upload"></i> Submit All Marks
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted bg-white">
+            <i class="bi bi-info-circle fs-2 d-block mb-2"></i>
+            Please select Exam, Course, and Subject above, then click "Load Students".
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- JavaScript ဖြင့် Dropdown များကို Dynamic ချိတ်ဆက်ခြင်း -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const examSelect = document.querySelector('select[name="exam_type"]');
+            const courseSelect = document.querySelector('select[name="course"]');
+            const subjectSelect = document.querySelector('select[name="subject"]');
+
+            // ၁။ Exam Type ရွေးလျှင် Course ရှာပေးခြင်း
+            examSelect.addEventListener('change', function() {
+                const examId = this.value;
+                courseSelect.innerHTML = '<option value="" selected disabled>Loading Courses...</option>';
+                subjectSelect.innerHTML = '<option value="" selected disabled>Choose Subject...</option>';
+
+                fetch(`/admin/exam_result/get-courses/?exam_id=${examId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if(data.courses.length > 0) {
+                            courseSelect.innerHTML = '<option value="" selected disabled>Choose Course...</option>';
+                            data.courses.forEach(course => {
+                                courseSelect.innerHTML += `<option value="${course.id}">${course.name}</option>`;
+                            });
+                        } else {
+                            courseSelect.innerHTML = '<option value="" selected disabled>No Courses Found</option>';
+                        }
+                    })
+                    .catch(err => {
+                        courseSelect.innerHTML = '<option value="" selected disabled>Error Loading Courses</option>';
+                    });
+            });
+
+            // ၂။ Course ရွေးလျှင် Subject ရှာပေးခြင်း
+            courseSelect.addEventListener('change', function() {
+                const examId = examSelect.value;
+                const courseId = this.value;
+                subjectSelect.innerHTML = '<option value="" selected disabled>Loading Subjects...</option>';
+
+                fetch(`/admin/exam_result/get-subjects/?exam_id=${examId}&course_id=${courseId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.subjects.length > 0) {
+                            subjectSelect.innerHTML = '<option value="" selected disabled>Choose Subject...</option>';
+                            data.subjects.forEach(subject => {
+                                subjectSelect.innerHTML += `<option value="${subject.id}">${subject.name}</option>`;
+                            });
+                        } else {
+                            subjectSelect.innerHTML = '<option value="" selected disabled>No Subjects Found</option>';
+                        }
+                    })
+                    .catch(err => {
+                        subjectSelect.innerHTML = '<option value="" selected disabled>Error Loading Subjects</option>';
+                    });
+            });
+        });
+    </script>
+
+{% endblock %}

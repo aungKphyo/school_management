@@ -1,0 +1,65 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_enrollment %}active{% endblock %}
+{% block content %} 
+    <!-- Main Content Area -->
+    <div class="p-4 container-fluid">
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark m-0">Students' Attendance Courses</h3>
+            <a href="{% url 'stu_enroll_create' %}" class="btn btn-dark btn-sm"><i class="bi bi-plus-lg me-2"></i>Add New Student And Course</a>
+        </div>
+        <div class="card border-0 shadow-sm p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Student ID</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Courses</th>
+                            <th scope="col">Enroll Date</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enroll in enrollments %}
+                        <tr>
+                            <td class="fw-semibold text-secondary">{{ enroll.student.student_id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center border me-2" style="width: 35px; height: 35px;">
+                                        {% if enroll.student.profile_pic %}
+                                            <img src="{{ enroll.student.profile_pic.url }}" class="rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% else %}
+                                            <i class="bi bi-person-fill text-muted"></i>
+                                        {% endif %}
+                                    </div>
+                                    <span class="fw-semibold">{{ enroll.student.name }}</span>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-secondary-subtle text-secondary px-2 py-1">{{ enroll.course.courses_name }}</span></td>
+                            <td>{{ enroll.created_date|date:"Y-m-d" }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-info me-1" href="{% url "stu_enroll_detail" enroll.id %}" title="View Detail"><i class="bi bi-eye"></i></a>
+                                <a class="btn btn-sm btn-outline-secondary me-1" href="{% url "edit_stu_enro" enroll.id %}" title="Edit Student"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-sm btn-outline-danger" href="{% url "delete_stu_enroll" enroll.id %}" onclick="return confirm('Do you want to delete this student enrollment?');" title="Delete Student"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted fw-semibold"><i class="bi bi-folder-x me-2"></i>No student enrollments found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

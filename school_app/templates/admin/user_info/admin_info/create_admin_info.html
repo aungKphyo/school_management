@@ -1,0 +1,54 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_admin_info %}active{% endblock %}
+{% block content %} 
+    
+    <div class="mt-5" id="addClassModal" tabindex="-1" aria-labelledby="addClassModalLabel">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white py-3 px-3">
+                    <h5 class="modal-title fw-bold" id="addClassModalLabel">
+                        <i class="bi bi-building-add me-2 text-warning"></i>Add New Admin
+                    </h5>
+                    <a href="{% url 'admin_info_list' %}" type="button" class="btn-close btn-close-white" aria-label="Close"></a>
+                </div>
+                
+                <form action="{% url 'create_admin_info' %}" method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+
+                            <div class="mb-3">
+                                <label for="profile_pic" class="form-label fw-semibold text-muted small">Profile Picture</label>
+                                <input type="file" class="form-control bg-light" id="profile_pic" name="profile_pic" accept="image/*">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="name" class="form-label fw-semibold text-muted small">Full Name</label>
+                                <input type="text" class="form-control bg-light" id="name" name="name" placeholder="Enter full name" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label fw-semibold text-muted small">Phone Number</label>
+                                <input type="tel" class="form-control bg-light" id="phone" name="phone" placeholder="e.g., 09-xxxxxxxxx" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="email" class="form-label fw-semibold text-muted small">Email Address</label>
+                                <input type="email" class="form-control bg-light" id="email" name="email" placeholder="e.g., teacher@school.edu" required>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="modal-footer bg-light border-top-0 p-3">
+                        <a href="{% url 'teacher_info_list' %}" type="button" class="btn btn-outline-secondary px-4 mx-3">Cancel</a>
+                        <button type="submit" class="btn btn-dark px-4">
+                            <i class="bi bi-plus-lg me-1"></i>Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

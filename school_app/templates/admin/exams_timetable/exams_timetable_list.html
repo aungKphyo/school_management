@@ -1,0 +1,54 @@
+    {% extends 'admin/nav_side_bar.html' %} 
+    {% block active_exam_timetable %}active{% endblock %}
+    {% block content %} 
+
+        <div class="p-4 container-fluid">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold text-dark m-0">Exams Timetable</h3>
+                <a href="{% url "create_exam_timetable" %}" class="btn btn-dark btn-sm"><i class="bi bi-plus-lg me-2"></i>Add New Exam Timetable</a>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" style="min-width: 1000px;">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Exam Name</th>
+                                <th scope="col">Courses</th>
+                                <th scope="col">Subject</th>
+                                <th scope="col" class="text-center">Full-Mark</th>
+                                <th scope="col" class="text-center">Pass-Mark</th>
+                                <th scope="col">Date</th>
+                                <th scope="col">Time (Start - End)</th>
+                                <th scope="col" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for detail in timetable_details %}
+                                <tr>
+                                    <td class="fw-semibold text-secondary">{{ detail.exam_timetable_id }}</td>
+                                    <td>{{ detail.exam_timetable.exam.exam_name }}</td>
+                                    <td><span class="badge bg-light text-dark border">{{ detail.exam_timetable.course.courses_name }}</span></td>
+                                    <td>{{ detail.subject.subject_name }}</td>
+                                    <td class="text-center">{{ detail.full_mark }}</td>
+                                    <td class="text-center">{{ detail.pass_mark }}</td>
+                                    <td>{{ detail.date|date:"F d, Y" }}</td>
+                                    <td>{{ detail.start_time|time:"g:i A" }} - {{ detail.end_time|time:"g:i A" }}</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-outline-secondary me-1" href="{% url "edit_exam_timetable" detail.id %}" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a class="btn btn-sm btn-outline-danger" href="#" title="Delete"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center py-4 text-muted">No exam timetables configured yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    {% endblock %}  

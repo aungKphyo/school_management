@@ -1,0 +1,114 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_account %}active{% endblock %}
+{% block content %} 
+
+    <!-- Main Content Area -->
+    <div class="p-4 container-fluid">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-dark m-0">Account Security Credentials</h3>
+                <small class="text-muted">Manage system login accounts, passwords, and access roles</small>
+            </div>
+            <a href="{% url 'create_account' %}" class="btn btn-dark btn-sm"><i class="bi bi-plus-lg me-2"></i>Add New Account</a>
+        </div>
+
+        <!-- Accounts Table Card -->
+        <div class="card border-0 shadow-sm p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" style="min-width: 1200px;">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">User ID</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Login Role</th>
+                            <th scope="col">Password</th>
+                            <th scope="col">Created Date</th>
+                            <th scope="col" class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for acc in accounts %}
+                        <tr>
+                            <td class="fw-bold text-secondary">
+                                {% if acc.role == 'admin' %}
+                                    {{ acc.admin.admin_id }}
+                                {% elif acc.role == 'teacher' %}
+                                    {{ acc.teacher.teacher_id }}
+                                {% elif acc.role == 'student' %}
+                                    {{ acc.student.student_id }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="fw-semibold">
+                                    {% if acc.role == 'admin' %}{{ acc.admin.name }}
+                                    {% elif acc.role == 'teacher' %}{{ acc.teacher.name }}
+                                    {% elif acc.role == 'student' %}{{ acc.student.name }}{% endif %}
+                                </span>
+                            </td>
+                            <td class="text-muted">
+                                {% if acc.role == 'admin' %}{{ acc.admin.email }}
+                                {% elif acc.role == 'teacher' %}{{ acc.teacher.email }}
+                                {% elif acc.role == 'student' %}{{ acc.student.email }}{% endif %}
+                            </td>
+                            <td>
+                                {% if acc.role == 'admin' %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fw-bold text-uppercase" style="font-size: 11px;">Admin</span>
+                                {% elif acc.role == 'teacher' %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold text-uppercase" style="font-size: 11px;">Teacher</span>
+                                {% elif acc.role == 'student' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-bold text-uppercase" style="font-size: 11px;">Student</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center bg-light px-2 py-1 rounded" style="max-width: 150px;">
+                                    <code class="text-dark me-auto fw-bold" id="pass-{{ forloop.counter }}" data-password="{{ acc.password }}">••••••••</code>
+                                    
+                                    <button type="button" class="btn btn-sm p-0 border-0 text-muted" onclick="togglePassword('{{ forloop.counter }}')"><i class="bi bi-eye-slash" id="icon-{{ forloop.counter }}"></i></button>
+                                </div>
+                            </td>
+                            <td class="text-secondary small">{{ acc.created_date|date:"d-m-Y H:i" }}</td>
+                            <td class="text-center">
+                                <a href="{% url "change_password" acc.id %}" class="btn btn-sm btn-outline-secondary me-1" title="Change Password"><i class="bi bi-key"></i></a>
+                                <a href="{% url "delete_account" acc.id %}" onclick="return confirm('Are you sure you wanna delete {{ acc.id }}({{ acc.role }}) ({{ acc.user_id }})?')" class="btn btn-sm btn-outline-danger" title="Revoke Access"><i class="bi bi-shield-x"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No login accounts registered yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+function togglePassword(loopId) {
+    const passwordElement = document.getElementById(`pass-${loopId}`);
+    const iconElement = document.getElementById(`icon-${loopId}`);
+    const realPassword = passwordElement.getAttribute('data-password');
+
+    if (passwordElement.innerText === '••••••••') {
+        passwordElement.innerText = realPassword;
+        iconElement.classList.remove('bi-eye-slash');
+        iconElement.classList.add('bi-eye');
+    } else {
+        passwordElement.innerText = '••••••••';
+        iconElement.classList.remove('bi-eye');
+        iconElement.classList.add('bi-eye-slash');
+    }
+}
+</script>
+{% endblock %}

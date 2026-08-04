@@ -1,0 +1,67 @@
+{% extends 'admin/nav_side_bar.html' %} 
+{% block active_exam_timetable %}active{% endblock %}
+{% block content %} 
+<div class="container p-4" style="max-width: 650px;">
+    <div class="card border-0 shadow-sm p-4 bg-white">
+        <h4 class="fw-bold text-dark mb-4"><i class="bi bi-pencil-square me-2 text-primary"></i>Edit Exam Timetable Detail</h4>
+        
+        <form method="POST" action="">
+            {% csrf_token %}
+            
+            <div class="bg-light p-3 rounded mb-4 border-start border-primary border-3">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <small class="text-muted d-block">Exam Name</small>
+                        <span class="fw-bold text-dark">{{ detail.exam_timetable.exam.exam_name }}</span>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted d-block">Course</small>
+                        <span class="badge bg-primary-subtle text-primary fw-semibold">
+                            {{ detail.exam_timetable.course.courses_name }}
+                        </span>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <small class="text-muted d-block">Subject</small>
+                        <span class="fw-semibold text-secondary">{{ detail.subject.subject_name }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="text-muted my-3">
+
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="form-label small fw-bold">Full Mark</label>
+                    <input type="number" class="form-control" name="full_mark" value="{{ detail.full_mark }}" required>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="form-label small fw-bold">Pass Mark</label>
+                    <input type="number" class="form-control" name="pass_mark" value="{{ detail.pass_mark }}" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Date</label>
+                <input type="date" class="form-control" name="date" value="{{ detail.date|date:'Y-m-d' }}" required>
+            </div>
+
+            <div class="row">
+                <div class="col-6 mb-4">
+                    <label class="form-label small fw-bold">Start Time</label>
+                    <input type="time" class="form-control" name="start_time" value="{{ detail.start_time|time:'H:i' }}" required>
+                </div>
+                <div class="col-6 mb-4">
+                    <label class="form-label small fw-bold">End Time</label>
+                    <input type="time" class="form-control" name="end_time" value="{{ detail.end_time|time:'H:i' }}" required>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-dark w-100 fw-semibold">Update Timetable</button>
+                <a href="{% url 'exams_timetable_list' %}" class="btn btn-outline-secondary w-100 fw-semibold">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
